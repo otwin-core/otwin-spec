@@ -281,12 +281,45 @@ def heat_exchanger_2body(
     )
 
 
+def valve_drain(
+    A: float, a: float, opening: float, c_d: float, rho: float, g: float
+) -> ReferencePHS:
+    """Drain through a fixed fraction of the full orifice area."""
+    return water_tank(A=A, a=a * opening, c_d=c_d, rho=rho, g=g)
+
+
+def check_valve_tanks(
+    A: float, a: float, leak: float, c_d: float, rho: float, g: float
+) -> ReferencePHS:
+    """Equal-area tanks with levels in metres, exchanging water from a to b."""
+
+    def resistance(x):
+        dh = float(x[0] - x[1])
+        if dh == 0:
+            return np.zeros((2, 2))
+        area = a if dh > 0 else a * leak
+        conductance = c_d * area * math.sqrt(2 * g / abs(dh)) / (rho * g * A * A)
+        return conductance * np.array([[1.0, -1.0], [-1.0, 1.0]])
+
+    return ReferencePHS(
+        H=lambda x: float(0.5 * rho * g * A * (x @ x)),
+        grad_H=lambda x: rho * g * A * x,
+        J=lambda x: np.zeros((2, 2)),
+        R=resistance,
+        g=lambda x: np.zeros((2, 0)),
+        n_states=2,
+        n_inputs=0,
+    )
+
+
 # Annotated so mypy knows what comes out of it. Without this the values are
-# inferred as four distinct concrete function types and `MODELS[kind](**kwargs)`
+# inferred as distinct concrete function types and `MODELS[kind](**kwargs)`
 # is "call of unknown type" -- which is the kind of error that makes people turn
 # --strict off rather than fix it.
 MODELS: dict[str, Callable[..., ReferencePHS]] = {
     "water_tank": water_tank,
+    "check_valve_tanks": check_valve_tanks,
+    "valve_drain": valve_drain,
     "dc_motor": dc_motor,
     "pumped_hydro": pumped_hydro,
     "heat_exchanger_2body": heat_exchanger_2body,

@@ -1,0 +1,48 @@
+{
+  "fixture_version": "1.0",
+  "id": "valve_half_open",
+  "title": "A throttled outlet drains at half area",
+  "rationale": "At half opening it is the area that halves, not the pressure head. A fully open orifice would drain too fast.",
+  "model_class": "port_hamiltonian",
+  "model_kind": "valve_drain",
+  "parameters": {
+    "A": 1.0,
+    "a": 0.1,
+    "g": 9.81,
+    "c_d": 0.6,
+    "rho": 1000.0,
+    "_units": "A, a in m^2; g in m/s^2; c_d dimensionless; rho in kg/m^3",
+    "opening": 0.5
+  },
+  "scenario": {
+    "x0": [
+      2.0
+    ],
+    "t": {
+      "start": 0.0,
+      "stop": 5.0,
+      "num": 501
+    },
+    "u": {
+      "kind": "zeros"
+    }
+  },
+  "checks": [
+    {
+      "id": "head_matches_closed_form",
+      "kind": "final_value",
+      "quantity": "state",
+      "index": 0,
+      "expected": 1.1707349141980508,
+      "rel_tol": 1e-08,
+      "closed_form": "h(t) = (sqrt(h0) - opening c_d a sqrt(2g) t/(2A))^2 before emptying"
+    },
+    {
+      "id": "energy_non_increasing",
+      "kind": "monotone_non_increasing",
+      "quantity": "energy",
+      "abs_tol": 1e-09,
+      "closed_form": "dH/dt <= 0 for u = 0"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "fixture_version": "1.0",
+  "id": "check_valve_forward",
+  "title": "Check valve forward",
+  "rationale": "Check both levels against the exact exchange law before equalization. A passive bidirectional orifice passes the energy check but leaks too much in reverse.",
+  "model_class": "port_hamiltonian",
+  "model_kind": "check_valve_tanks",
+  "parameters": {
+    "A": 1.0,
+    "a": 0.01,
+    "g": 9.81,
+    "c_d": 0.6,
+    "rho": 1000.0,
+    "_units": "A, a in m^2; g in m/s^2; c_d dimensionless; rho in kg/m^3",
+    "leak": 0.1
+  },
+  "scenario": {
+    "x0": [
+      2.0,
+      1.0
+    ],
+    "t": {
+      "start": 0.0,
+      "stop": 5.0,
+      "num": 501
+    },
+    "u": {
+      "kind": "zeros"
+    }
+  },
+  "checks": [
+    {
+      "id": "level_a",
+      "kind": "final_value",
+      "quantity": "state",
+      "index": 0,
+      "expected": 1.8759455924578994,
+      "rel_tol": 1e-08,
+      "closed_form": "h_a,b=(3 +/- D)/2 where D=sign(D0)(sqrt(abs(D0))-c_d a_eff sqrt(2g)t/A)^2, a_eff=a forward or leak*a reverse"
+    },
+    {
+      "id": "level_b",
+      "kind": "final_value",
+      "quantity": "state",
+      "index": 1,
+      "expected": 1.1240544075421006,
+      "rel_tol": 1e-08,
+      "closed_form": "h_a,b=(3 +/- D)/2 where D=sign(D0)(sqrt(abs(D0))-c_d a_eff sqrt(2g)t/A)^2, a_eff=a forward or leak*a reverse"
+    },
+    {
+      "id": "energy_non_increasing",
+      "kind": "monotone_non_increasing",
+      "quantity": "energy",
+      "abs_tol": 1e-09,
+      "closed_form": "dH/dt <= 0 for u = 0"
+    }
+  ]
+}
