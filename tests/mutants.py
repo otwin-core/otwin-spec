@@ -20,7 +20,15 @@ MUTATION = sys.argv[1] if len(sys.argv) > 1 else "none"
 
 
 def _patch() -> None:
-    if MUTATION == "non_skew_J":
+    if MUTATION == "ignore_opening":
+        reference.MODELS["valve_drain"] = lambda **kw: reference.valve_drain(
+            **{**kw, "opening": 1.0}
+        )
+    elif MUTATION == "bidirectional":
+        reference.MODELS["check_valve_tanks"] = lambda **kw: reference.check_valve_tanks(
+            **{**kw, "leak": 1.0}
+        )
+    elif MUTATION == "non_skew_J":
         # A gyrator coupling that is not skew-symmetric: the interconnection
         # is no longer lossless, so the power balance silently stops holding.
         orig = reference.dc_motor

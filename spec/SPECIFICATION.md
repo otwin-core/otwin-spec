@@ -175,6 +175,9 @@ Each fixture is a physical system whose correct behaviour follows from a closed-
 
 | Fixture | What it verifies | Ground truth |
 |---|---|---|
+| `valve_half_open` | Exact tank discharge with half the full area | Torricelli discharge at opening 0.5 |
+| `check_valve_forward` | Two equal-area tanks exchanging water at full area | Square root of head difference decreases linearly |
+| `check_valve_reverse` | Reverse exchange at 10% area and decreasing total energy | Exchange rate scales with leakage area |
 | `phs_structure_water_tank` | `J` skew, `R` PSD at sampled states | algebraic identity |
 | `water_tank_passivity` | energy never increases with the inflow off | `dH/dt ≤ 0` |
 | `dc_motor_steady_state` | convergence to the analytic steady state | `ω_ss = VK/(R_e b + K²)` |

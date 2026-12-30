@@ -23,16 +23,19 @@ otwin-conformance python
   otwin conformance suite v0.1.0
   implementation: python (reference)
 
+    PASS  check_valve_forward           3 checks
+    PASS  check_valve_reverse           3 checks
     PASS  dc_motor_coastdown_passivity   2 checks
     PASS  dc_motor_steady_state          3 checks
     PASS  iphs_second_law                3 checks
     PASS  manifest_roundtrip             3 checks
     PASS  phs_structure_water_tank       2 checks
     PASS  pumped_hydro_conservation      3 checks
+    PASS  valve_half_open               2 checks
     PASS  water_tank_drain_law           2 checks
     PASS  water_tank_passivity           2 checks
 
-  8 passed, 0 failed, 0 unsupported
+  11 passed, 0 failed, 0 unsupported
   conformant: yes
 ```
 
@@ -62,6 +65,9 @@ Every fixture is a physical system whose correct answer is known in closed form.
 
 | Fixture | Ground truth |
 |---|---|
+| `valve_half_open` | Exact tank discharge with half the full area |
+| `check_valve_forward` | Two equal-area tanks exchanging water at full area |
+| `check_valve_reverse` | Reverse exchange at 10% area and decreasing total energy |
 | `phs_structure_water_tank` | `J + Jᵀ = 0` and `λ_min(R) ≥ 0` — algebraic identities |
 | `water_tank_passivity` | `dH/dt ≤ 0` with the inflow off, run past the emptying time |
 | `water_tank_drain_law` | `h(t) = (√h₀ − c_d·a·√(2g)·t/2A)²` — exact Torricelli discharge |
@@ -87,7 +93,7 @@ A conformance suite that only ever passes is decoration. This one ships **mutant
 | gyrator constant off by 10 % | `phi_steady_state`, `p_steady_state` | detected down to **0.001 %** |
 | negative entropy production | `entropy_production_non_negative` | `σ < −10⁻¹²` |
 | manifest writer emitting `NaN` | `rejects_nan` | any occurrence |
-| **an adapter with no physics at all** | 7 of 8 fixtures | see below |
+| **an adapter with no physics at all** | 10 of 11 fixtures | see below |
 | diverged run | `energy_non_increasing` | refuses to answer on non-finite data |
 
 ### The adversary that is not trying
@@ -98,7 +104,7 @@ An earlier version of this runner sent each adapter the whole fixture, including
 
 `runner.as_task()` now strips `checks`, `rationale` and `derived_quantities` before the document reaches the adapter: it receives the question, never the answer key. `tests/mutants.py fabricator` is that adapter, kept permanently, and `test_an_adapter_with_no_physics_is_not_conformant` asserts it stays caught.
 
-It is still caught by only 7 of 8 fixtures. `phs_structure_water_tank` passes, because zero matrices are both skew-symmetric and positive semidefinite. That is a real and acknowledged limit: the matrix checks validate *a reported matrix*, never the model that produced the trajectory, and four sampled states prove nothing about the rest of the state space. Closing it properly needs cross-consistency checks — verifying that the reported `energy` equals `H(reported state)`, and that `ẋ ≈ (J−R)∇H + gu`. That is open work, and it is listed as such rather than hidden.
+It is still caught by only 10 of 11 fixtures. `phs_structure_water_tank` passes, because zero matrices are both skew-symmetric and positive semidefinite. That is a real and acknowledged limit: the matrix checks validate *a reported matrix*, never the model that produced the trajectory, and four sampled states prove nothing about the rest of the state space. Closing it properly needs cross-consistency checks — verifying that the reported `energy` equals `H(reported state)`, and that `ẋ ≈ (J−R)∇H + gu`. That is open work, and it is listed as such rather than hidden.
 
 Two further properties of the runner deserve naming, because both are ways a suite like this usually rots:
 

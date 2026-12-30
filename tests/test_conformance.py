@@ -8,6 +8,7 @@ implementation is caught by the check that exists to catch it.
 from __future__ import annotations
 
 import json
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +22,7 @@ REF = f"{sys.executable} -m otwin_spec.adapters.reference"
 
 
 def mutant(name: str) -> str:
-    return f"{sys.executable} {MUTANTS} {name}"
+    return shlex.join([sys.executable, str(MUTANTS), name])
 
 
 # --------------------------------------------------------------------------
@@ -67,6 +68,8 @@ def test_every_check_names_its_closed_form_or_is_structural():
 @pytest.mark.parametrize(
     "mutation,fixture,expect_check",
     [
+        ("ignore_opening", "valve_half_open", "head_matches_closed_form"),
+        ("bidirectional", "check_valve_reverse", "level_a"),
         ("non_skew_J", "dc_motor_steady_state", "J_skew"),
         ("negative_R", "phs_structure_water_tank", "R_psd"),
         ("negative_R", "water_tank_passivity", "energy_non_increasing"),
@@ -288,7 +291,7 @@ def test_fabricator_confirms_it_saw_no_answers():
     from otwin_spec.runner import as_task
 
     proc = subprocess.run(
-        mutant("fabricator").split(),
+        shlex.split(mutant("fabricator")),
         input=json.dumps(as_task(fixture)),
         capture_output=True,
         text=True,
